@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+issueTrackerURL="https://github.com/kun433/ChatPrefix/issues"
+
+[[mods]]
+modId="chatprefix"
+version="${file.jarVersion}"
+displayName="ChatPrefix"
+authors="ChatPrefix"
+description='''
+给玩家聊天加 op 分配的前缀与所在维度标签，支持称号池与 Tab/头顶前缀同步。
+Adds op-assisted chat prefixes with dimension tags, title pool and Tab/nameplate sync.
+'''
+
+[[dependencies.chatprefix]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.chatprefix]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"

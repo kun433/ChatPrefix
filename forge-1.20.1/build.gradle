@@ -1,0 +1,83 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+    id 'com.gradleup.shadow' version '9.6.1'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+// Mojang ships Java 17 to end users in 1.20.1, so mods should target Java 17.
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    version = "1.20.1-${forge_version}"
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+// MiniMessage / adventure need to be shaded in: a Forge server does not ship the kyori
+// adventure runtime, while 1.20.1 vanilla already bundles some adventure classes at
+// different versions. Relocate everything into our own namespace to avoid collisions.
+configurations {
+    shadeLibs
+    implementation.extendsFrom shadeLibs
+}
+
+dependencies {
+    // shaded into the jar, relocated under com.chatprefix.libs.kyori
+    shadeLibs('net.kyori:adventure-api:4.15.0')
+    shadeLibs('net.kyori:adventure-key:4.15.0')
+    shadeLibs('net.kyori:adventure-text-minimessage:4.15.0')
+    shadeLibs('net.kyori:examination-api:1.3.0')
+    shadeLibs('net.kyori:examination-string:1.3.0')
+}
+
+shadowJar {
+    archiveClassifier = ''
+    configurations = [project.configurations.shadeLibs]
+    relocate 'net.kyori', 'com.chatprefix.libs.kyori'
+    exclude 'META-INF/*.DSA', 'META-INF/*.SF', 'META-INF/*.RSA'
+    mergeServiceFiles()
+    // mods.toml 里的 ${file.jarVersion} 需要 Implementation-Version
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : 'ChatPrefix',
+                'Implementation-Version': mod_version,
+        ])
+    }
+}
+
+// Reobfuscate the shadow jar (SRG mappings, required on Forge 1.20.1 production servers).
+obfuscation {
+    reobfuscate(tasks.named('shadowJar'), sourceSets.main)
+}
+
+// The plain jar task stays enabled so the plugin's default reobfJar keeps its input,
+// but the published artifact is the reobfuscated shadow jar.
+tasks.named('assemble') {
+    dependsOn tasks.named('reobfShadowJar')
+}
+
+// reobfJar 输入与 shadowJar 输出同目录冲突（同 archivesName），让 shadowJar 换个名字避开
+tasks.named('shadowJar') {
+    archiveBaseName = mod_id + '-all'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
