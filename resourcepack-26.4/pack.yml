@@ -1,0 +1,5 @@
+author: ChatPrefix
+version: 1.4.0
+description: ChatPrefix rainbow text shader (trimmed Text_Effects for 26.4.1)
+namespace: minecraft
+enable: true

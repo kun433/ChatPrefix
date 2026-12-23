@@ -1,4 +1,4 @@
-# ChatPrefix v1.5.0 — Chat Prefix and Dimension Tag for Paper 26.3
+# ChatPrefix v1.6.1 — Chat Prefix and Dimension Tag for Paper 26.4.1 / 26.4 / 26.3
 
 [English](README.md) | [中文](README.zh-CN.md)
 
@@ -19,22 +19,23 @@ player is in.
 
 | Item | Value |
 | --- | --- |
-| Server | Paper 26.3 (Paper API, not Spigot/Bukkit-only); Leaf 26.3 works too |
-| Java | 25 or newer (26.3 servers require Java 25) |
-| Plugin version | `1.5.0-26.3` |
+| Server | Paper 26.4.1 (Paper API, not Spigot/Bukkit-only); Leaf 26.4.1 works too; 26.3 / 26.4 builds are kept too |
+| Java | 25 or newer (26.3+ servers require Java 25) |
+| Plugin version | `1.6.1-26.4.1` (26.3 uses `1.5.1-26.3`, 26.4 uses `1.6.0-26.4`) |
 
-The plugin is built against `paper-api-26.3` (build 241) and uses
+The plugin is built against `paper-api-26.4.1` (`26.4.1.build.85-alpha`) and uses
 `io.papermc.paper.event.player.AsyncChatEvent` plus Adventure 5.2.0 components. It does not use NMS,
 so it keeps working across Paper 26.x patch releases. There is deliberately no dependency on
 PlaceholderAPI. The only optional integration is CraftEngine (see [below](#craftengine-integration-image-prefixes-optional)),
 connected purely through reflection with a `softdepend` entry — on a server without CE nothing changes.
 
-> This is the 26.3 build. Servers still on 1.21.11 should keep the v1.2.1 jar; the two are not
-> interchangeable (`api-version` and the bytecode level both differ).
+> This is the 26.4.1 build (`api-version: '26.4.1'`). Separate builds for 26.3 (`26.3/`) and 26.4 (`26.4/`) are kept
+> alongside it; 1.21.11 servers should keep the v1.2.1 jar. The jars are not interchangeable
+> (`api-version` and the shader pack differ per version).
 
 ## Install
 
-1. Drop `ChatPrefix-1.5.0-26.3.jar` into the server's `plugins/` folder.
+1. Drop `ChatPrefix-1.6.1-26.4.1.jar` (or `26.3/dist/ChatPrefix-1.5.1-26.3.jar` on a 26.3 server) into the server's `plugins/` folder.
 2. Restart the server (or `/reload confirm`). `plugins/ChatPrefix/config.yml` and
    `prefixes.yml` are created on first start.
 3. Give an operator the prefix: `/chatprefix set aaa_ovo 本服`.
@@ -363,13 +364,17 @@ uses the per-message phase drift and never needed this pack.
 
 > 26.3 rewrote the text rendering pipeline: the four old `rendertype_text*` shaders collapsed into a
 > single `core/text.*` pair, now using `#include <minecraft:...>` and explicit `layout(location)`.
-> This pack is therefore **26.3 only** — an old pack on 26.3 does not error out, it simply stops
-> working, because the files it overrides no longer exist.
+> 26.4 / 26.4.1 renamed the condition macros `IS_GUI` / `IS_SEE_THROUGH` to `AFFECTED_BY_FOG_AND_LIGHT`
+> and changed the fog / OIT ordering. The repo therefore ships two shader sources — **pick the one matching your server**:
+>
+> * `resourcepack/` (1.3.0) — **26.3 only**
+> * `resourcepack-26.4/` (1.4.0) — **26.4 / 26.4.1** (macros and `calculateFinalColor` aligned to the 26.4.1 client)
 
 ```powershell
-cd resourcepack
+cd resourcepack-26.4
 .\build-pack.ps1     # -> dist\ce-resources\chatprefix-rainbow\ (the CE self-hosted folder)
-                     # -> dist\ChatPrefix-Rainbow-1.3.0-CE.zip (the same folder zipped, for the release)
+                     # -> dist\ChatPrefix-Rainbow-1.4.0-CE.zip (the same folder zipped, for the release)
+                     # 26.3 keeps using cd resourcepack -> ChatPrefix-Rainbow-1.3.0-CE.zip
 ```
 
 ### Let CraftEngine self-host it (the only route)
@@ -386,7 +391,7 @@ hosts itself — shaders included, verbatim (`exclude-core-shaders` is false by 
 
 After that the `server.properties` pack URL and sha1 are no longer needed (CE takes over), and
 players don't install anything themselves. `pack.mcmeta` is written by CE (resource-pack format
-97.1, i.e. Minecraft 26.3); the source tree only carries CE's `pack.yml`. Note: if you also run the
+97.1 on 26.3, 104.0 on 26.4.1); the source tree only carries CE's `pack.yml`. Note: if you also run the
 full Text_Effects pack, both provide `include/_config.glsl` and will collide — keep one of them.
 
 The 1.3.0 shaders are **no longer byte-identical** to 1.2.0; once CE rebuilds its pack, clients
@@ -454,17 +459,18 @@ What you see in chat tells you which problem it is:
 Only a JDK is needed — there is no Maven/Gradle build.
 
 ```powershell
-cd 26.3
-.\build.ps1          # -> dist\ChatPrefix-1.5.0-26.3.jar
+cd 26.4.1
+.\build.ps1          # -> dist\ChatPrefix-1.6.1-26.4.1.jar
+# 26.3 / 26.4 still compile: cd 26.3 (1.5.1-26.3), cd 26.4 (1.6.0-26.4)
 ```
 
 `build.ps1` compiles with JDK 25 (`--release 25`) and packs `build/classes` plus `resources/*`
-into the jar. The 26.3 paper-api is class file version 69, so **javac 21 cannot read it** — JDK 25
-or newer is required. Third-party jars are expected in `26.3/lib/` and are **not** bundled:
+into the jar. The 26.4.1 paper-api is class file version 69, so **javac 21 cannot read it** — JDK 25
+or newer is required. Third-party jars are expected in `26.4.1/lib/` and are **not** bundled:
 
 | Jar | Why |
 | --- | --- |
-| `paper-api-26.3.build.241-stable.jar` | server API (compile only) |
+| `paper-api-26.4.1.build.85-alpha.jar` | server API (compile only) |
 | `adventure-api-5.2.0.jar`, `adventure-key-5.2.0.jar` | text components |
 | `adventure-text-minimessage-5.2.0.jar` | MiniMessage parsing |
 | `adventure-text-serializer-plain-5.2.0.jar` | plain-text output, used by the offline test |
@@ -473,13 +479,13 @@ or newer is required. Third-party jars are expected in `26.3/lib/` and are **not
 
 Download them from `https://repo.papermc.io/repository/maven-public/`. From 26.x on, paper-api uses
 build-numbered versions instead of `-R0.1-SNAPSHOT`, so the path is
-`io/papermc/paper/paper-api/26.3.build.241-stable/`.
+`io/papermc/paper/paper-api/26.4.1.build.85-alpha/` (26.3 uses `26.3.build.241-stable/`).
 
 ## Tests
 
 ```powershell
 cd tests
-.\run-tests.ps1      # 118 offline assertions, no server needed
+.\run-tests.ps1 -Module 26.4.1   # 118 offline assertions, no server needed (-Module defaults to 26.3; 26.4 works too)
 .\smoke-test.ps1     # boots a real Paper 26.3 in .testserver\263 and drives it via console (opt-in)
 ```
 
@@ -511,3 +517,10 @@ default.
 * Not yet verified: a real server boot (plugin load and command replies) and what a player actually
   sees. Both need a live server and client; run `tests\smoke-test.ps1` and join the game if you want
   that confirmation.
+
+### Verification status (2026-12-23, 26.4.1 build)
+
+* Compiles with `javac --release 25` against `paper-api-26.4.1.build.85-alpha` with no errors; `plugin.yml`: `version: 1.6.1-26.4.1`, `api-version: '26.4.1'` (26.4.1's `ApiVersion` accepts major.minor.patch; `currentApiVersion` is `26.4.1`).
+* Offline assertions: `tests\run-tests.ps1 -Module 26.4.1` **118/118 pass**; the 26.3 build (default `-Module 26.3`) also passes 118/118.
+* Resource pack: `resourcepack-26.4/` (1.4.0) switches the condition macro to `AFFECTED_BY_FOG_AND_LIGHT` per the 26.4.1 client `RenderPipelines` and aligns `calculateFinalColor` with vanilla 26.4.1 `text.fsh` (fog, then OIT accumulate); the 26.3 `resourcepack/` (1.3.0) is kept untouched.
+* Not done: a live-server smoke test or a real client screenshot (opt-in per project convention).

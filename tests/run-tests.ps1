@@ -1,11 +1,12 @@
-﻿# 离线断言：不启动服务器，直接用 26.3/lib 与 26.3/build/classes 跑 FormatTest。
-# 用法：在 PowerShell 中执行  .\run-tests.ps1
+﻿# 离线断言：不启动服务器，直接用 <模块>/lib 与 <模块>/build/classes 跑 FormatTest。
+# 用法：在 PowerShell 中执行  .\run-tests.ps1  [-Module 26.3|26.4|26.4.1]
+param([string]$Module = "26.3")
 $ErrorActionPreference = "Continue"
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 $tests = Split-Path -Parent $MyInvocation.MyCommand.Path
 $project = Split-Path -Parent $tests
-$base = Join-Path $project "26.3"
+$base = Join-Path $project $Module
 
 $jdk = $null
 foreach ($candidate in @("C:\Program Files\Java\jdk-25", "C:\Program Files\Java\jdk-27.0.1.0.2", "C:\Program Files\Java\jdk-26.0.1")) {

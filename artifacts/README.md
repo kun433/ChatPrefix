@@ -3,7 +3,19 @@
 这个目录里是**刻意纳入版本库**的构建产物，方便直接拿链接发给玩家 / 丢进服务器。
 日常构建输出仍在各自被 `.gitignore` 排除的 `dist/` 里，发布时把产物复制过来。
 
-## 当前版本（26.3）
+## 当前版本（26.4.1）
+
+| 文件 | 用途 | 大小 | SHA1 |
+| --- | --- | --- | --- |
+| `ChatPrefix-1.6.1-26.4.1.jar` | 插件本体（Paper 26.4.1，`api-version: '26.4.1'`，Java 25 字节码），放进服务器的 `plugins/` | 54755 B | `45def79388cd2f77c83d457d4d75f11f7de05031` |
+| `ce-resources-26.4/chatprefix-rainbow/` | 彩虹着色器的 **26.4 / 26.4.1 版 CraftEngine 自托管包**（整个文件夹复制到 `plugins/CraftEngine/resources/` 下） | 36 个文件 | 文件与下面的 zip 内容一致 |
+| `ChatPrefix-Rainbow-1.4.0-CE.zip` | 上面那个文件夹的 zip 版（解压后得到 `chatprefix-rainbow/`，方便下载） | 39048 B | `393a5fa898450de5375c6cd06cfd8c9fdc5a7753` |
+
+26.4 / 26.4.1 的文本管线把 26.3 的条件宏 `IS_GUI` / `IS_SEE_THROUGH` 换成了 `AFFECTED_BY_FOG_AND_LIGHT`，
+所以 **26.4.1 服务器必须用 `ce-resources-26.4/` 这一套**（源码在 `../resourcepack-26.4/`），26.3 的旧包
+不要拿到 26.4.1 上用。26.3 服务器继续用下面的 26.3 一套（jar `ChatPrefix-1.5.1-26.3.jar` + 包 1.3.0）。
+
+## 历史版本（26.3，仍可用）
 
 | 文件 | 用途 | 大小 | SHA1 |
 | --- | --- | --- | --- |
@@ -66,15 +78,15 @@ false），也不需要 `server.properties` 的资源包地址和 sha1。装了�
 ## 怎么重新生成
 
 ```powershell
-cd ..\26.3
-.\build.ps1                 # -> dist\ChatPrefix-1.5.0-26.3.jar（需要 JDK 25+）
+cd ..\26.4.1
+.\build.ps1                 # -> dist\ChatPrefix-1.6.1-26.4.1.jar（需要 JDK 25+）
 
-cd ..\resourcepack
-.\build-pack.ps1            # -> dist\ce-resources\chatprefix-rainbow\（CE 自托管文件夹）
-                            # -> dist\ChatPrefix-Rainbow-1.3.0-CE.zip（上面文件夹的 zip）
+cd ..\resourcepack-26.4
+.\build-pack.ps1            # -> dist\ce-resources\chatprefix-rainbow\（CE 自托管文件夹，26.4.1 用）
+                            # -> dist\ChatPrefix-Rainbow-1.4.0-CE.zip（上面文件夹的 zip）
 
 cd ..
-.\tests\run-tests.ps1       # 100 条离线断言
+.\tests\run-tests.ps1 -Module 26.4.1   # 118 条离线断言（默认 26.3；26.4 亦可）
 ```
 
 zip 不可字节复现（内嵌时间戳），重新打包后内容应与现有产物一致；如需替换 Release 附件，
@@ -83,7 +95,7 @@ zip 不可字节复现（内嵌时间戳），重新打包后内容应与现有�
 ## 注意
 
 * 资源包覆盖 `core/text.*` 核心着色器，**与任何同样覆盖该着色器的资源包互斥**。
-* 资源包由 CE 生成 `pack.mcmeta`，格式 97.1，只适用于 Minecraft 26.3；
-  26.4 的 snapshot 已再次改动着色器，换版本必须重新从上游对应 overlay 移植。
+* 资源包由 CE 生成 `pack.mcmeta`（26.3 = 97.1，26.4.1 = 104.0）。26.3 用 `../resourcepack/`，26.4 / 26.4.1 用 `../resourcepack-26.4/`；
+  两套着色器的条件宏不同（26.4 起是 `AFFECTED_BY_FOG_AND_LIGHT`），不能混用。
 * 资源包派生于 TheSalt_ 的 Text Effects（MIT），`../resourcepack/LICENSE-Text_Effects.txt`
   必须随包保留。

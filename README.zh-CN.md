@@ -1,4 +1,4 @@
-# ChatPrefix v1.5.0 — Paper 26.3 聊天前缀与维度标签插件
+# ChatPrefix v1.6.1 — Paper 26.4.1 / 26.4 / 26.3 聊天前缀与维度标签插件
 
 [English](README.md) | [中文](README.zh-CN.md)
 
@@ -18,19 +18,19 @@
 
 | 项 | 值 |
 | --- | --- |
-| 服务端 | Paper 26.3（Paper API；不是纯 Spigot/Bukkit）；Leaf 26.3 同样可用 |
+| 服务端 | Paper 26.4.1（Paper API；不是纯 Spigot/Bukkit）；Leaf 26.4.1 同样可用；26.3 / 26.4 另有对应构建 |
 | Java | 25 或更高（26.3 起服务端最低 Java 25） |
-| 插件版本 | `1.5.0-26.3` |
+| 插件版本 | `1.6.1-26.4.1`（26.3 用 `1.5.1-26.3`，26.4 用 `1.6.0-26.4`） |
 
-编译目标是 `paper-api-26.3`（构建号 241），用的是 `io.papermc.paper.event.player.AsyncChatEvent` 与 Adventure 5.2.0
+当前构建目标是 `paper-api-26.4.1`（`26.4.1.build.85-alpha`），用的是 `io.papermc.paper.event.player.AsyncChatEvent` 与 Adventure 5.2.0
 组件，不碰 NMS，因此在 Paper 26.x 的小版本更新里照常可用。刻意不依赖 PlaceholderAPI；唯一的可选集成是
 CraftEngine（见下文），全程走反射、只在 `plugin.yml` 里登记 `softdepend` —— 没装 CE 的服务器行为与以前完全一致。
 
-> 这是给 26.3 的构建。还在 1.21.11 上的服务器请用 v1.2.1 的 jar，两者不能互换（`api-version` 与字节码版本都不同）。
+> 这是给 26.4.1 的构建（`api-version: '26.4.1'`）。26.3 / 26.4 分别保留了 `26.3/`、`26.4/` 独立构建（旧 Release 也还在）；1.21.11 请用 v1.2.1 的 jar，各版本 jar 不能互换。
 
 ## 安装
 
-1. 把 `ChatPrefix-1.5.0-26.3.jar` 放进服务端的 `plugins/` 目录。
+1. 把 `ChatPrefix-1.6.1-26.4.1.jar`（26.3 服则用 `26.3/dist/ChatPrefix-1.5.1-26.3.jar`）放进服务端的 `plugins/` 目录。
 2. 重启服务器（或 `/reload confirm`）。首次启动会生成 `plugins/ChatPrefix/config.yml` 与 `prefixes.yml`。
 3. 给某位玩家设置前缀：`/chatprefix set aaa_ovo 本服`。
 4. 想要“一直变色”的彩虹前缀：`/chatprefix set aaa_ovo 炒鸡大牛 --rainbow`。
@@ -317,14 +317,18 @@ CE 侧不需要改任何配置（`exclude-core-shaders` 默认就是 false，不
 独立的资源包 zip 已经废弃：装了 CE 的服务器资源包槽位被 CE 占用，独立包发不出去；没装 CE 的
 服务器彩虹走逐消息相位，本来也不需要这个包。
 
-> 26.3 重写了文本渲染管道（旧版的 `rendertype_text` / `rendertype_text_intensity*` 四个着色器已合并成
-> 单一的 `core/text.*`，改用 `#include <minecraft:...>` 与显式 `layout(location)`），
-> 所以这个包**只适用于 26.3**：旧包装到 26.3 上不会报错，但彩虹直接失效（覆盖的文件名已经不存在了）。
+> 26.3 重写了文本渲染管道（旧的 `rendertype_text*` 四个着色器合并成 `core/text.*`，改用 `#include <minecraft:...>` 与显式 `layout(location)`）；
+> 26.4 / 26.4.1 又把条件宏 `IS_GUI` / `IS_SEE_THROUGH` 改成了 `AFFECTED_BY_FOG_AND_LIGHT`，OIT / 雾的顺序也有变化。
+> 因此本仓库有两套着色器源码，**按服务端版本选一套**：
+>
+> * `resourcepack/`（1.3.0）—— **仅 26.3**
+> * `resourcepack-26.4/`（1.4.0）—— **26.4 / 26.4.1**（条件宏已按 26.4 管线改写，`calculateFinalColor` 对齐 26.4.1 原版）
 
 ```powershell
-cd resourcepack
+cd resourcepack-26.4
 .\build-pack.ps1     # 产物：dist\ce-resources\chatprefix-rainbow\（CE 自托管文件夹）
-                     #       dist\ChatPrefix-Rainbow-1.3.0-CE.zip（上面文件夹的 zip，Release 附件用）
+                     #       dist\ChatPrefix-Rainbow-1.4.0-CE.zip（上面文件夹的 zip，Release 附件用）
+                     # 26.3 继续用 cd resourcepack（产物 ChatPrefix-Rainbow-1.3.0-CE.zip）
 ```
 
 ### 交给 CraftEngine 自托管（唯一方式）
@@ -337,7 +341,7 @@ CE 会把它 `resources/<包>/resourcepack/` 里的文件按原路径合并进�
 3. 把插件配置的 `craftengine.shader-merged` 改成 `true`，让彩虹前缀恢复走魔法色分支。
 
 之后不再需要 `server.properties` 里的资源包地址和 sha1（CE 全权接管），玩家也不用自己装包。
-`pack.mcmeta` 由 CE 生成（资源包格式锁 97.1，即 Minecraft 26.3），源码里只需要 CE 的 `pack.yml`。
+`pack.mcmeta` 由 CE 生成（26.3 = 97.1，26.4.1 = 104.0），源码里只需要 CE 的 `pack.yml`。
 注意：如果你另外装了完整的 Text Effects 资源包，两边都有 `include/_config.glsl`，会撞文件，
 用其中一个就好。
 
@@ -394,17 +398,18 @@ CE 会把它 `resources/<包>/resourcepack/` 里的文件按原路径合并进�
 只需要 JDK，不需要 Maven/Gradle。
 
 ```powershell
-cd 26.3
-.\build.ps1          # 产物：dist\ChatPrefix-1.5.0-26.3.jar
+cd 26.4.1
+.\build.ps1          # 产物：dist\ChatPrefix-1.6.1-26.4.1.jar
+# 26.3 / 26.4 仍可编译：cd 26.3（1.5.1-26.3）、cd 26.4（1.6.0-26.4）
 ```
 
 `build.ps1` 用 JDK 25 编译（`--release 25`），把 `build/classes` 与 `resources/*` 打进 jar。
-26.3 的 paper-api 是 class 版本 69，**javac 21 读不了**，必须用 25 以上的 JDK。
-第三方 jar 放在 `26.3/lib/`，**不会**被打进插件：
+26.4.1 的 paper-api 是 class 版本 69，**javac 21 读不了**，必须用 25 以上的 JDK（26.3 / 26.4 相同）。
+第三方 jar 放在 `26.4.1/lib/`，**不会**被打进插件：
 
 | jar | 用途 |
 | --- | --- |
-| `paper-api-26.3.build.241-stable.jar` | 服务端 API（仅编译期） |
+| `paper-api-26.4.1.build.85-alpha.jar` | 服务端 API（仅编译期） |
 | `adventure-api-5.2.0.jar`、`adventure-key-5.2.0.jar` | 文本组件 |
 | `adventure-text-minimessage-5.2.0.jar` | MiniMessage 解析 |
 | `adventure-text-serializer-plain-5.2.0.jar` | 纯文本输出，离线测试用 |
@@ -412,13 +417,13 @@ cd 26.3
 | `guava-33.6.0-jre.jar`、`failureaccess-1.0.2.jar` | 离线读取 `config.yml` 需要 |
 
 从 `https://repo.papermc.io/repository/maven-public/` 下载（paper-api 从 26.x 起改用带构建号的版本号，
-路径是 `io/papermc/paper/paper-api/26.3.build.241-stable/`，不再有 `-R0.1-SNAPSHOT`）。
+路径是 `io/papermc/paper/paper-api/26.4.1.build.85-alpha/`（26.3 为 `26.3.build.241-stable/`），不再有 `-R0.1-SNAPSHOT`）。
 
 ## 测试
 
 ```powershell
 cd tests
-.\run-tests.ps1      # 118 条离线断言，不需要服务器
+.\run-tests.ps1 -Module 26.4.1   # 118 条离线断言，不需要服务器（-Module 默认 26.3，26.4 亦可）
 .\smoke-test.ps1     # 在 .testserver\263 起真实 Paper 26.3，用控制台喂指令验证（默认不跑）
 ```
 
@@ -443,3 +448,10 @@ cd tests
   `#include` 依赖全部能在包内或原版 26.3 里解析；资源包格式锁 97.1。
 * 尚未验证：真机进服（插件加载与指令回显）与真人看到的画面。这两步都要真实服务端与客户端，
   离线环境做不到；如需确认，手动跑 `tests\smoke-test.ps1` 并进服看一眼彩虹。
+
+### 验证状态（2026-12-23，新增 26.4.1 构建）
+
+* 编译：`javac --release 25` 对着 `paper-api-26.4.1.build.85-alpha` 零错误；`plugin.yml`：`version: 1.6.1-26.4.1`、`api-version: '26.4.1'`（26.4.1 的 `ApiVersion` 接受三段写法，`currentApiVersion` = `26.4.1`）。
+* 离线断言：`tests\run-tests.ps1 -Module 26.4.1` **118/118 通过**；26.3 旧构建（默认 `-Module 26.3`）同样 118/118 通过。
+* 资源包：`resourcepack-26.4/`（1.4.0）的条件宏按 26.4.1 客户端 `RenderPipelines` 改为 `AFFECTED_BY_FOG_AND_LIGHT`，`calculateFinalColor` 对齐 26.4.1 原版 `text.fsh`（先 fog 再 OIT accumulate）；26.3 的 `resourcepack/`（1.3.0）原样保留。
+* 未做：真机进服冒烟与真人客户端画面（按约定不默认跑）。
