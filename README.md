@@ -1,4 +1,4 @@
-# ChatPrefix v1.6.1 — Chat Prefix and Dimension Tag for Paper 26.4.1 / 26.4 / 26.3
+# ChatPrefix v1.6.2 — Chat Prefix and Dimension Tag for Paper 26.3 / 26.4 / 26.4.1 (one universal jar)
 
 [English](README.md) | [中文](README.zh-CN.md)
 
@@ -19,23 +19,24 @@ player is in.
 
 | Item | Value |
 | --- | --- |
-| Server | Paper 26.4.1 (Paper API, not Spigot/Bukkit-only); Leaf 26.4.1 works too; 26.3 / 26.4 builds are kept too |
+| Server | Paper 26.3 / 26.4 / 26.4.1 (Paper API, not Spigot/Bukkit-only); Leaf works too |
 | Java | 25 or newer (26.3+ servers require Java 25) |
-| Plugin version | `1.6.1-26.4.1` (26.3 uses `1.5.1-26.3`, 26.4 uses `1.6.0-26.4`) |
+| Plugin version | `1.6.2-universal` (**one jar for 26.3 and 26.4.1**); per-version historical builds: 26.3 `1.5.1-26.3`, 26.4 `1.6.0-26.4`, 26.4.1 `1.6.1-26.4.1` |
 
-The plugin is built against `paper-api-26.4.1` (`26.4.1.build.85-alpha`) and uses
+The `universal/` build is compiled against `paper-api-26.3` (`26.3.build.241-stable`) with `api-version: '26.3'` (Paper 26.4.1 stays backwards compatible with the 26.3 API) and uses
 `io.papermc.paper.event.player.AsyncChatEvent` plus Adventure 5.2.0 components. It does not use NMS,
 so it keeps working across Paper 26.x patch releases. There is deliberately no dependency on
 PlaceholderAPI. The only optional integration is CraftEngine (see [below](#craftengine-integration-image-prefixes-optional)),
 connected purely through reflection with a `softdepend` entry — on a server without CE nothing changes.
 
-> This is the 26.4.1 build (`api-version: '26.4.1'`). Separate builds for 26.3 (`26.3/`) and 26.4 (`26.4/`) are kept
-> alongside it; 1.21.11 servers should keep the v1.2.1 jar. The jars are not interchangeable
-> (`api-version` and the shader pack differ per version).
+> The `universal/` jar drops straight into a Paper 26.3 or 26.4.1 server (26.4 also works). `26.3/`, `26.4/` and
+> `26.4.1/` remain as per-version historical builds; 1.21.11 servers should keep the v1.2.1 jar.
+> **The rainbow shader pack still comes in two flavours**: `resourcepack/` (1.3.0) for 26.3 and
+> `resourcepack-26.4/` (1.4.0) for 26.4 / 26.4.1 — do not mix them.
 
 ## Install
 
-1. Drop `ChatPrefix-1.6.1-26.4.1.jar` (or `26.3/dist/ChatPrefix-1.5.1-26.3.jar` on a 26.3 server) into the server's `plugins/` folder.
+1. Drop `ChatPrefix-1.6.2-universal.jar` (works on 26.3 and 26.4.1) into the server's `plugins/` folder.
 2. Restart the server (or `/reload confirm`). `plugins/ChatPrefix/config.yml` and
    `prefixes.yml` are created on first start.
 3. Give an operator the prefix: `/chatprefix set aaa_ovo 本服`.
@@ -459,18 +460,18 @@ What you see in chat tells you which problem it is:
 Only a JDK is needed — there is no Maven/Gradle build.
 
 ```powershell
-cd 26.4.1
-.\build.ps1          # -> dist\ChatPrefix-1.6.1-26.4.1.jar
-# 26.3 / 26.4 still compile: cd 26.3 (1.5.1-26.3), cd 26.4 (1.6.0-26.4)
+cd universal
+.\build.ps1          # -> dist\ChatPrefix-1.6.2-universal.jar (one jar for 26.3 / 26.4.1)
+# per-version historical builds still compile: cd 26.3 (1.5.1-26.3), cd 26.4 (1.6.0-26.4), cd 26.4.1 (1.6.1-26.4.1)
 ```
 
 `build.ps1` compiles with JDK 25 (`--release 25`) and packs `build/classes` plus `resources/*`
-into the jar. The 26.4.1 paper-api is class file version 69, so **javac 21 cannot read it** — JDK 25
-or newer is required. Third-party jars are expected in `26.4.1/lib/` and are **not** bundled:
+into the jar. The paper-api is class file version 69, so **javac 21 cannot read it** — JDK 25
+or newer is required. Third-party jars are expected in `universal/lib/` (compiled against the 26.3 API, `paper-api-26.3.build.241-stable.jar`) and are **not** bundled:
 
 | Jar | Why |
 | --- | --- |
-| `paper-api-26.4.1.build.85-alpha.jar` | server API (compile only) |
+| `paper-api-26.3.build.241-stable.jar` | server API (compile only; universal uses the 26.3 API, the 26.4.1 build uses `paper-api-26.4.1.build.85-alpha.jar`) |
 | `adventure-api-5.2.0.jar`, `adventure-key-5.2.0.jar` | text components |
 | `adventure-text-minimessage-5.2.0.jar` | MiniMessage parsing |
 | `adventure-text-serializer-plain-5.2.0.jar` | plain-text output, used by the offline test |

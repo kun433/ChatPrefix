@@ -1,4 +1,4 @@
-# ChatPrefix v1.6.1 — Paper 26.4.1 / 26.4 / 26.3 聊天前缀与维度标签插件
+# ChatPrefix v1.6.2 — Paper 26.3 / 26.4 / 26.4.1 通用聊天前缀与维度标签插件
 
 [English](README.md) | [中文](README.zh-CN.md)
 
@@ -18,19 +18,19 @@
 
 | 项 | 值 |
 | --- | --- |
-| 服务端 | Paper 26.4.1（Paper API；不是纯 Spigot/Bukkit）；Leaf 26.4.1 同样可用；26.3 / 26.4 另有对应构建 |
+| 服务端 | Paper 26.3 / 26.4 / 26.4.1（Paper API；不是纯 Spigot/Bukkit）；Leaf 同版本同样可用 |
 | Java | 25 或更高（26.3 起服务端最低 Java 25） |
-| 插件版本 | `1.6.1-26.4.1`（26.3 用 `1.5.1-26.3`，26.4 用 `1.6.0-26.4`） |
+| 插件版本 | `1.6.2-universal`（**一个 jar 同时支持 26.3 与 26.4.1**）；按版本分开的历史构建：26.3 用 `1.5.1-26.3`，26.4 用 `1.6.0-26.4`，26.4.1 用 `1.6.1-26.4.1` |
 
-当前构建目标是 `paper-api-26.4.1`（`26.4.1.build.85-alpha`），用的是 `io.papermc.paper.event.player.AsyncChatEvent` 与 Adventure 5.2.0
+通用构建 `universal/` 按 `paper-api-26.3`（`26.3.build.241-stable`）编译、`api-version: '26.3'`（26.4.1 服务端向后兼容 26.3 API），用的是 `io.papermc.paper.event.player.AsyncChatEvent` 与 Adventure 5.2.0
 组件，不碰 NMS，因此在 Paper 26.x 的小版本更新里照常可用。刻意不依赖 PlaceholderAPI；唯一的可选集成是
 CraftEngine（见下文），全程走反射、只在 `plugin.yml` 里登记 `softdepend` —— 没装 CE 的服务器行为与以前完全一致。
 
-> 这是给 26.4.1 的构建（`api-version: '26.4.1'`）。26.3 / 26.4 分别保留了 `26.3/`、`26.4/` 独立构建（旧 Release 也还在）；1.21.11 请用 v1.2.1 的 jar，各版本 jar 不能互换。
+> `universal/` 的 jar 可直接放进 Paper 26.3 或 26.4.1 服务端（26.4 亦可）。`26.3/`、`26.4/`、`26.4.1/` 为按版本分开的历史构建（旧 Release 也还在）；1.21.11 请用 v1.2.1 的 jar。**注意：彩虹着色器包仍分两套**——26.3 用 `resourcepack/`（1.3.0），26.4 / 26.4.1 用 `resourcepack-26.4/`（1.4.0），不能混用。
 
 ## 安装
 
-1. 把 `ChatPrefix-1.6.1-26.4.1.jar`（26.3 服则用 `26.3/dist/ChatPrefix-1.5.1-26.3.jar`）放进服务端的 `plugins/` 目录。
+1. 把 `ChatPrefix-1.6.2-universal.jar`（26.3 与 26.4.1 通用）放进服务端的 `plugins/` 目录。
 2. 重启服务器（或 `/reload confirm`）。首次启动会生成 `plugins/ChatPrefix/config.yml` 与 `prefixes.yml`。
 3. 给某位玩家设置前缀：`/chatprefix set aaa_ovo 本服`。
 4. 想要“一直变色”的彩虹前缀：`/chatprefix set aaa_ovo 炒鸡大牛 --rainbow`。
@@ -398,18 +398,18 @@ CE 会把它 `resources/<包>/resourcepack/` 里的文件按原路径合并进�
 只需要 JDK，不需要 Maven/Gradle。
 
 ```powershell
-cd 26.4.1
-.\build.ps1          # 产物：dist\ChatPrefix-1.6.1-26.4.1.jar
-# 26.3 / 26.4 仍可编译：cd 26.3（1.5.1-26.3）、cd 26.4（1.6.0-26.4）
+cd universal
+.\build.ps1          # 产物：dist\ChatPrefix-1.6.2-universal.jar（26.3 / 26.4.1 通用）
+# 按版本分开的历史构建仍可编译：cd 26.3（1.5.1-26.3）、cd 26.4（1.6.0-26.4）、cd 26.4.1（1.6.1-26.4.1）
 ```
 
 `build.ps1` 用 JDK 25 编译（`--release 25`），把 `build/classes` 与 `resources/*` 打进 jar。
-26.4.1 的 paper-api 是 class 版本 69，**javac 21 读不了**，必须用 25 以上的 JDK（26.3 / 26.4 相同）。
-第三方 jar 放在 `26.4.1/lib/`，**不会**被打进插件：
+paper-api 是 class 版本 69，**javac 21 读不了**，必须用 25 以上的 JDK。
+第三方 jar 放在 `universal/lib/`（按 26.3 API 编译，用 `paper-api-26.3.build.241-stable.jar`），**不会**被打进插件：
 
 | jar | 用途 |
 | --- | --- |
-| `paper-api-26.4.1.build.85-alpha.jar` | 服务端 API（仅编译期） |
+| `paper-api-26.3.build.241-stable.jar` | 服务端 API（仅编译期；universal 用 26.3 API 编译，26.4.1 的构建用 `paper-api-26.4.1.build.85-alpha.jar`） |
 | `adventure-api-5.2.0.jar`、`adventure-key-5.2.0.jar` | 文本组件 |
 | `adventure-text-minimessage-5.2.0.jar` | MiniMessage 解析 |
 | `adventure-text-serializer-plain-5.2.0.jar` | 纯文本输出，离线测试用 |

@@ -1,0 +1,108 @@
+# ChatPrefix 配置
+# 改完在游戏里执行 /chatprefix reload 即可生效，不需要重启服务器。
+# 颜色可以写命名颜色（gray / red / gold / light_purple …）或 #rrggbb；
+# 文本里可以用 & 颜色代码（&c、&l）或 MiniMessage 标签（<red>、<gradient:#ff0000:#0000ff>）。
+
+# 一整行聊天的模板，按占位符拼接。
+# 可用：{prefix} {dimension} {name} {separator} {message}
+# 默认对应：[前缀][维度]玩家名 » 消息
+format: "{prefix}{dimension}{name}{separator}{message}"
+
+prefix:
+  # 玩家没有被设置前缀时显示什么；留空 "" 表示这一整段不显示（默认，即你说的“滚木”）
+  default: ""
+  # 前缀外层包裹格式；{text} 是 op 用指令输入的原文字。
+  # 保持默认时，op 只需要输入 本服，聊天里就显示 [本服]
+  wrapper: "[{text}]"
+  # 前缀默认颜色。留空 "" 表示不额外上色：此时外层方括号（wrapper 里的字面部分）
+  # 会跟随文字颜色，/cp set Steve &c大佬 就能得到整段变红的 [大佬]。
+  # 填了颜色（如 gold / #ff8800）则连方括号一起统一上色；op 在文字里写的颜色代码始终优先。
+  color: ""
+  # 彩虹流动：前缀里写 <rainbow>（不带相位）时，让每条消息的彩虹起点随时间前移。
+  # Minecraft 聊天行发出后客户端就定死了，无法原地改色；所以这里的“动画”表现为
+  # 每发一条消息颜色往前滚一格（10 格 = 一整圈）。
+  # 想固定颜色的彩虹，写 <rainbow:2>、<rainbow:!> 这种带相位的写法即可，不受这里影响。
+  rainbow:
+    animate: true
+    # 每秒推进多少格相位；10 格 = 一整圈
+    speed: 1.0
+  # 是否允许在前缀里使用 MiniMessage 标签（<red>、<bold>）。false 时 < > 只当普通字符
+  allow-minimessage: true
+  # 前缀最大长度，按去掉颜色代码后的可见字符数计算；0 表示不限制
+  max-length: 24
+
+dimension:
+  # 维度标签外层包裹格式；{label} 是下面 labels 里的文字
+  wrapper: "[{label}]"
+  labels:
+    OVERWORLD: "主世界"
+    NETHER: "下界"
+    THE_END: "末地"
+  # 自定义维度（数据包/模组世界）的标签，{world} 是世界名
+  custom-label: "{world}"
+  colors:
+    OVERWORLD: "green"
+    NETHER: "red"
+    THE_END: "light_purple"
+    CUSTOM: "yellow"
+
+name:
+  # true = 用服务端的显示名（昵称插件、计分板队伍会改变它）；false = 始终用真实 ID
+  use-display-name: false
+  # 名字颜色；留空 "" 表示不改动（保留原版颜色或队伍颜色）
+  color: ""
+
+separator:
+  # 名字与消息之间的分隔符
+  text: " » "
+  color: "gray"
+
+# 资源包侧的真·原地彩虹。工作方式是：资源包用 core/text 核心着色器把某个「魔法色」
+# 渲成持续滚动的彩虹（见 resourcepack/），插件把装了包的玩家看到的前缀刷成那个颜色。
+# 没装包的玩家不受影响，继续用 prefix.rainbow 的逐消息相位彩虹。
+# 服务器装了 CraftEngine 时，推荐把 resourcepack/dist/ce-resources/chatprefix-rainbow/
+# 整个文件夹复制到 plugins/CraftEngine/resources/ 下，由 CE 自托管并合并进它的资源包，
+# 然后把 craftengine.shader-merged 改成 true（见下方 craftengine 配置节的说明）。
+pack:
+  # 关掉则一律走逐消息相位彩虹，不会向任何玩家输出魔法色
+  enabled: true
+  # 触发色：必须与资源包 _config.glsl 里 TEXT_EFFECT(...) 的颜色完全一致
+  # 默认值对应 resourcepack/ 里的 apply_rainbow()，不要随手改
+  magic-color: "#F8F85C"
+  # 怎么判定玩家装没装包：
+  #   auto   = 先看客户端上报的资源包状态事件，再看 hasResourcePack / getResourcePackStatus。
+  #            注意：玩家自己把 zip 放进 resourcepacks 文件夹时，服务端无从得知，auto 必然判为没装。
+  #   always = 当所有人都装了（服务器强制下发、或你在手动装包测试时用这个）
+  #   never  = 一律当作没装
+  # 不确定时进游戏执行 /cp pack，它会打印每一步的判定结果。
+  detect: auto
+
+# CraftEngine（CE）集成：把 CE 里做好的自定义图片直接写进前缀/维度标签，聊天里渲染成彩色图标。
+# 语法与 CE 图片引用一致：<image:命名空间:id> / <image:命名空间:id:行> / <image:命名空间:id:行:列>
+# 前提：服务器装了 CraftEngine 插件，玩家装了 CE 自动下发的资源包。
+# 用法示例：/cp set Steve <image:default:icons:0:0>&c管理员
+#           /cp set Steve <image:default:crown>&6&l服主
+# 前缀、prefix.default、维度标签、分隔符、format 模板里的静态文字都能用。
+craftengine:
+  # auto = 检测到 CE 在线时自动启用集成；on = 强制启用；off = 关闭（标签按 missing 处理）
+  mode: auto
+  # 标签渲染不了时（CE 未装 / 图片 id 不存在）怎么处理：
+  #   hide    = 剔除标签，不会把 <image:...> 原文露出来（默认）
+  #   literal = 保留原文本 —— CE 在线时它的网络包拦截（system-chat，默认开）可能仍会替换它
+  missing: hide
+  # 是否已把 ChatPrefix 的 core/text 彩虹着色器合并进了服务器的资源包（例如打进 CE 的资源包）。
+  # false（默认）= 在 CE 服务器上自动跳过「魔法色着色器彩虹」分支，前缀彩虹继续用逐消息相位（无需资源包）；
+  # true = 着色器确实在包里，恢复魔法色路径。
+  # 推荐做法：把 resourcepack/dist/ce-resources/chatprefix-rainbow/ 文件夹复制到服务器的
+  # plugins/CraftEngine/resources/ 下（CE 会把它合并进自托管的资源包并自动下发），
+  # 然后把这里改成 true，CE 服的玩家就能看到原地流动的彩虹前缀。
+  shader-merged: false
+
+# 把前缀同步到 Tab 列表与头顶名牌：用主计分板队伍（Team prefix）实现，
+# 有前缀的玩家在 Tab 与头顶都会看到前缀；没有前缀的玩家不受影响。
+# 注意：主计分板队伍是全局唯一的，LuckPerms / TAB 等同样接管队伍前缀的插件会与本功能互相覆盖，
+# 二选一（装了这类插件就把这里改成 false）。
+tab:
+  enabled: true
+  # Tab/头顶是否也显示维度标签（换世界时自动刷新）
+  show-dimension: false
